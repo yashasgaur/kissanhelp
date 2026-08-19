@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kisan AI – Farmer Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── Header ─────────────────────────────────────────────────────── -->
+  <header>
+    <div class="header-brand">
+      <div class="logo">🌾</div>
+      <div>
+        <h1>Kisan AI</h1>
+        <p>Your Expert Farmer Assistant</p>
+      </div>
+    </div>
+    <button id="new-chat-btn" title="Start a new conversation">
+      ✚ New Chat
+    </button>
+  </header>
+
+  <!-- ── Chat Messages ──────────────────────────────────────────────── -->
+  <div id="chat">
+    <!-- Welcome message -->
+    <div class="message ai">
+      <div class="avatar">🌱</div>
+      <div class="bubble">Namaste! I am your Kisan AI Assistant. How can I help you with your farming today? I will remember our conversation so you can ask follow-up questions! 🌾</div>
+    </div>
+  </div>
+
+  <!-- ── Suggestion Chips ───────────────────────────────────────────── -->
+  <div id="suggestions">
+    <button class="suggestion-btn">My wheat leaves are turning yellow</button>
+    <button class="suggestion-btn">How to control rice blast disease?</button>
+    <button class="suggestion-btn">Organic ways to prevent cotton bollworm?</button>
+    <button class="suggestion-btn">Best time to plant tomatoes?</button>
+  </div>
+
+  <!-- ── Input Area ─────────────────────────────────────────────────── -->
+  <footer>
+
+    <!-- Crop & Language selectors -->
+    <div class="selectors">
+      <div class="select-wrap">
+        <label for="crop-select">Crop</label>
+        <select id="crop-select">
+          <option value="Not specified">Not specified</option>
+          <option value="Wheat">Wheat</option>
+          <option value="Rice">Rice</option>
+          <option value="Cotton">Cotton</option>
+          <option value="Sugarcane">Sugarcane</option>
+          <option value="Maize">Maize</option>
+          <option value="Vegetables">Vegetables</option>
+          <option value="Fruits">Fruits</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="select-wrap">
+        <label for="lang-select">Language</label>
+        <select id="lang-select">
+          <option value="English">English</option>
+          <option value="Hindi">Hindi</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Text input + send button -->
+    <div class="input-row">
+      <textarea
+        id="query-input"
+        placeholder="Ask your farming question here… (Enter to send, Shift+Enter for new line)"
+        rows="1"
+      ></textarea>
+      <button id="send-btn" title="Send">
+        ➤
+      </button>
+    </div>
+
+    <p class="disclaimer">⚠️ AI suggestions are for guidance and may not replace professional agronomist advice.</p>
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
