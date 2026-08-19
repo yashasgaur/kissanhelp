@@ -2,41 +2,45 @@
 
 Live demo: https://kissanhelp.netlify.app/
 
-## What this is
-Kisan AI (KissanHelp) is a lightweight, client-side chatbot UI built to help Indian farmers with practical agricultural advice. It uses a conversational AI (via OpenRouter) to generate responses and provides crop and language selectors, quick suggestion chips, and a simple chat experience — suitable as a college project or prototype.
+## Overview
+Kisan AI (KissanHelp) is a static, client-side chatbot UI prototype that helps Indian farmers by generating practical agricultural advice via a conversational AI backend. The project is intended as a college assignment or prototype and demonstrates a minimal chat interface, crop/language selectors, and integration with an external chat completions API.
 
-## Stack
+## Features
+- Chat-style conversation UI with suggestion chips and typing indicator
+- Crop selector to include crop context in queries
+- Language selector (English / Hindi) to request responses in Hindi when selected
+- Client-side conversation history kept in memory during the browser session
+
+## Tech stack
 - Languages: HTML, CSS, JavaScript
-- Runtime: Static website (browser)
-- Notable libraries/services: OpenRouter.ai (chat completions API)
+- Architecture: Static single-page application (served from any static host)
+- External service: OpenRouter.ai chat completions API
 
-## Project structure
+## Repository structure
 ```
-index.html      # Single-page UI (chat interface, selectors, suggestions)
-style.css       # Styling and responsive layout
-script.js       # Client-side JavaScript: UI logic + calls OpenRouter API
-README.md       # (this file)
+index.html      # Single-page UI (chat interface and elements)
+style.css       # Visual styles and responsive layout
+script.js       # Client-side logic; builds chat payload & calls OpenRouter API
+README.md       # Project documentation (this file)
 ```
 
 ## How it works (high level)
-- The UI (index.html) presents a chat interface with crop & language selectors, suggestion chips, and an input box.
-- script.js builds a conversation payload (it includes a fixed SYSTEM_PROMPT) and sends it to OpenRouter's chat completions endpoint.
-- Responses from the API are appended to the chat and the conversation history (in-memory) is preserved during the browser session.
+- The UI collects user input, selected crop, and selected language.
+- `script.js` composes a conversation payload that includes a fixed system prompt and recent messages, then sends it to OpenRouter's chat completions endpoint.
+- The API response is appended to the chat and saved in an in-memory conversation array for the session.
 
-Key files and code pointers:
-- `script.js` — Core logic. Look at the `SYSTEM_PROMPT` constant (lines near the top) which guides the assistant, and the `sendMessage()` function which calls `https://openrouter.ai/api/v1/chat/completions`.
-- `index.html` — UI markup and elements referenced by the script (`#query-input`, `#send-btn`, `#crop-select`, etc.).
-- `style.css` — Styling and layout (responsive rules included).
+Key code locations
+- `script.js` — SYSTEM_PROMPT constant and `sendMessage()` function perform payload construction and API call.
+- `index.html` — UI elements referenced by `script.js` (`#query-input`, `#send-btn`, `#crop-select`, `#lang-select`, `#suggestions`).
+- `style.css` — full styling and responsive rules.
 
 ## Run locally
-This is a static site. To run locally:
-
 1. Clone the repository
 
    git clone https://github.com/yashasgaur/kissanhelp.git
    cd kissanhelp
 
-2. Start a simple static server (recommended; some browsers block fetch from file://):
+2. Start a static server (recommended, to avoid file:// fetch restrictions):
 
 - Python 3
 
@@ -48,61 +52,37 @@ This is a static site. To run locally:
 
 3. Open http://localhost:8000 in your browser.
 
-Notes:
-- The app makes cross-origin requests to OpenRouter from the browser. A serverless/backend proxy is strongly recommended for production (see Security section below).
+## Security notice (important)
+- A secret API key is currently hardcoded in `script.js` (variable `OPENROUTER_API_KEY`). Committing secrets in client-side code is insecure and the key should be considered compromised.
 
-## Environment & Security (IMPORTANT)
-- Currently this repository contains a hardcoded API key in `script.js`:
-  - `OPENROUTER_API_KEY` (line 2 of script.js) is present in the client code. This is insecure: any committed/published key can be used by others.
-- Recommended steps:
-  1. Immediately revoke/rotate the exposed key in your OpenRouter dashboard.
-  2. Remove the key from `script.js` and never commit secrets to git.
-  3. Move API calls to a server-side endpoint (Node/Express, serverless function on Netlify/Vercel) which reads the key from environment variables. The browser should call your backend endpoint which then forwards the request to OpenRouter.
+Required actions:
+1. Revoke or rotate the exposed OpenRouter API key immediately.
+2. Remove the key from the repository history and working tree. Use a new commit that removes the key and replace it with a placeholder.
+3. Move API calls to a server-side proxy (recommended). Host the key in environment variables on the server or serverless function; the browser should call the proxy endpoint instead of the OpenRouter API directly.
 
-Quick example (Node/Express) – conceptual:
+Minimal proxy pattern (conceptual)
+- Server endpoint (e.g., `/api/chat`) accepts POST requests from the client, forwards the payload to OpenRouter using the server-side key, and returns the response to the client.
+- The client fetches `/api/chat` instead of `https://openrouter.ai/...`.
 
-- On server (NOT client):
-  - Read OPENROUTER_API_KEY from environment (.env or platform secret).
-  - Expose an endpoint `/api/chat` that forwards the chat payload to OpenRouter and returns the response to the client.
+## Deployment
+- The frontend is a static site and can be deployed to Netlify, Vercel, GitHub Pages, Firebase Hosting, or any static host. The live site is available at: https://kissanhelp.netlify.app/
+- If a proxy/backend is added, deploy the server component to a platform supporting Node/Serverless functions (Netlify Functions, Vercel Serverless, Heroku, etc.) and configure its environment variables for the API key.
 
-- On client:
-  - Change fetch target from `https://openrouter.ai/...` to `/api/chat`.
+## Development notes and suggestions
+- Replace the hardcoded API key with a secure server-side proxy and store the key in environment variables.
+- Persist conversation history to localStorage or a backend datastore to survive page reloads.
+- Improve error handling for API rate limits and network failures.
+- Add additional languages and localizations for the UI.
+- Optionally add basic tests for client-side functions and CI for deployment.
 
-## How to deploy
-- Netlify: Since this is static, you can deploy by connecting the GitHub repository to Netlify or using drag & drop of the build folder. The live site is already hosted at: https://kissanhelp.netlify.app/
-- Other static hosts: GitHub Pages, Vercel (static), Firebase Hosting, or any web server.
-
-If you add a server-side proxy (recommended), deploy the backend to any Node-capable host, or use Netlify Functions / Vercel Serverless functions.
-
-## Development notes & places to extend (good for a college project)
-- Replace the hardcoded API key with a server-side proxy using environment variables.
-- Persist conversationHistory to localStorage or a small backend so that sessions survive page reloads.
-- Add user authentication (optional) if you want per-user histories.
-- Improve internationalization (more languages, translations of UI strings).
-- Provide offline fallbacks or cached FAQ for common issues.
-- Add input validation and better error handling for API rate limits / network errors.
-
-## Known issues / caveats
-- The current implementation stores API key in client-side code (dangerous) — rotate the key now.
-- The app keeps conversation in-memory; reload will reset the chat.
-- The SYSTEM_PROMPT is strict and formats responses using headings (Problem / Possible Causes / Solution / Prevention). That is intentionally present to guide the assistant.
-
-## Suggested next steps (short-term)
-1. Revoke the exposed OpenRouter key and create a new one.
-2. Implement a backend proxy (example: Netlify Function) and move the key to environment variables.
-3. Store conversations in localStorage or a simple DB for persistence.
-4. Add tests / validation for message payloads and API error responses.
-
-## Credits
-- Built by yashasgaur — college project.
-- Uses OpenRouter.ai for chat completions.
+## Known limitations
+- API key exposed in client-side code (must be rotated and removed).
+- Conversation history is in-memory only and resets on page reload.
+- No authentication or per-user storage.
 
 ## License
-You can choose a license for your project. If you want a permissive license, add an MIT LICENSE file. Example text (add LICENSE file) is recommended.
+Add a LICENSE file to apply a license (for example: MIT). This repository does not include a license by default.
 
----
-
-If you'd like, I can:
-- Remove the API key from the repository and replace the client call with a placeholder while you set up a secure proxy.
-- Add a sample serverless function (Netlify/Vercel) and instructions to wire it up.
-
+## Attribution
+Author: yashasgaur
+External service: OpenRouter.ai
